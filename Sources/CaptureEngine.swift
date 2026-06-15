@@ -49,19 +49,21 @@ final class CaptureEngine: NSObject {
 
     // MARK: - ピッカー
 
-    /// システム標準のウィンドウ選択ピッカーを表示する。
-    /// present(using: .window) で「コンテンツ種別選択」を挟まず直接ウィンドウ選択パネルを開く。
-    /// 稼働中のストリームがある場合は present(for:using:) でそのストリーム向けに開く。
+    /// システム標準のピッカーを表示する。
+    /// ウィンドウ/ディスプレイのモードを許可し、タブで切り替えて選べるようにする。
+    /// (アプリ共有は filter が複数ウィンドウを含み、contentRect がフレームごとに飛んで
+    ///  crop 矩形が安定しないため対象外)
+    /// 稼働中のストリームがある場合は present(for:) でそのストリーム向けに開く。
     func presentPicker() {
         var config = SCContentSharingPickerConfiguration()
-        config.allowedPickerModes = [.singleWindow]
+        config.allowedPickerModes = [.singleWindow, .singleDisplay]
         let picker = SCContentSharingPicker.shared
         picker.defaultConfiguration = config
         picker.isActive = true
         if let stream {
-            picker.present(for: stream, using: .window)
+            picker.present(for: stream)
         } else {
-            picker.present(using: .window)
+            picker.present()
         }
     }
 
@@ -70,10 +72,22 @@ final class CaptureEngine: NSObject {
     /// フィルタを適用してキャプチャを開始 (or 既存ストリームを差し替え)。
     private func applyFilter(_ filter: SCContentFilter) async {
         currentFilter = filter
+        appState.targetLabel = label(for: filter.style)
         if stream != nil {
             await updateRunningStream(with: filter)
         } else {
             await startStream(with: filter)
+        }
+    }
+
+    /// SCShareableContentStyle から送出対象の種別ラベルを返す (個別名はピッカー由来では取得不可)。
+    private func label(for style: SCShareableContentStyle) -> String {
+        switch style {
+        case .window:       return "ウィンドウ"
+        case .display:      return "ディスプレイ"
+        case .application:  return "アプリ"
+        case .none:         return "(未選択)"
+        @unknown default:   return "送出対象"
         }
     }
 
@@ -169,6 +183,9 @@ final class CaptureEngine: NSObject {
         }
         appState.isSending = false
         appState.fps = 0
+        appState.targetLabel = "(未選択)"
+        appState.width = 0
+        appState.height = 0
     }
 
     private func resetFPS() {

@@ -41,7 +41,7 @@ private struct MenuContent: View {
     var body: some View {
         // ステータス
         Text("ソース: \(appState.sourceName)")
-        Text("ウィンドウ: \(appState.windowTitle)")
+        Text("対象: \(appState.targetLabel)")
         Text("解像度: \(appState.resolutionText)")
         Text("FPS: \(appState.fpsText)")
         if let err = appState.lastError {
@@ -50,7 +50,7 @@ private struct MenuContent: View {
 
         Divider()
 
-        Button(appState.isSending ? "送出するウィンドウを変更…" : "ウィンドウを選択して送出開始…") {
+        Button(appState.isSending ? "送出対象を変更…" : "送出対象を選択…") {
             engine.presentPicker()
         }
 

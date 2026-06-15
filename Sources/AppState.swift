@@ -10,7 +10,8 @@ import Combine
 final class AppState: ObservableObject {
     @Published var isSending = false
     @Published var sourceName = "NDI Window Sender"
-    @Published var windowTitle = "(未選択)"
+    // 送出対象の種別ラベル (ウィンドウ / アプリ / ディスプレイ)。個別名はピッカー由来では取得不可。
+    @Published var targetLabel = "(未選択)"
     @Published var width = 0
     @Published var height = 0
     @Published var fps = 0.0
