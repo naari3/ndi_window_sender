@@ -1,0 +1,42 @@
+name: NDIWindowSender
+options:
+  bundleIdPrefix: dev.naari3
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    # NDI SDK のヘッダ / dylib の場所
+    # スペースを含むパスは xcodebuild に分割されないよう内側をクォートする
+    HEADER_SEARCH_PATHS:
+      - '"/Library/NDI SDK for Apple/include"'
+    LIBRARY_SEARCH_PATHS:
+      - '"/Library/NDI SDK for Apple/lib/macOS"'
+    SWIFT_OBJC_BRIDGING_HEADER: "Bridging/NDIWindowSender-Bridging-Header.h"
+    # dylib はバンドル同梱するので、実行時は @executable_path/../Frameworks を探す
+    LD_RUNPATH_SEARCH_PATHS:
+      - "@executable_path/../Frameworks"
+    # ad-hoc 署名 (TCC を安定させる)
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    # Hardened Runtime は無効化する。
+    # ad-hoc 署名同士は Team ID を持たないため、有効だと Library Validation が
+    # 同梱 libndi.dylib のロードを「Team ID 不一致」で拒否してしまう。
+    ENABLE_HARDENED_RUNTIME: NO
+
+targets:
+  NDIWindowSender:
+    type: application
+    platform: macOS
+    sources:
+      - Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.naari3.NDIWindowSender
+        INFOPLIST_FILE: Resources/Info.plist
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        # -lndi でリンク (ビルド後に install_name を @rpath へ書き換える)
+        OTHER_LDFLAGS:
+          - "-lndi"

@@ -1,0 +1,16 @@
+# XcodeGen が生成するプロジェクト (project.yml から再生成可能)
+*.xcodeproj/
+
+# ビルド成果物
+build/
+DerivedData/
+
+# Xcode ユーザー固有
+xcuserdata/
+*.xcuserstate
+
+# macOS
+.DS_Store
+
+# NDI SDK は同梱せずローカル参照 (各自インストール)
+# (libndi.dylib はビルド時に /Library/NDI SDK for Apple からコピーされる)
