@@ -12,6 +12,7 @@ final class SessionState: ObservableObject, Identifiable {
 
     @Published var sourceName: String        // 一意な NDI ソース名 (連番/編集可能)
     @Published var isSending = false
+    @Published var showsCursor = true        // キャプチャにマウスカーソルを合成するか
     @Published var targetLabel = "(未選択)"   // ウィンドウ / ディスプレイ
     @Published var width = 0
     @Published var height = 0

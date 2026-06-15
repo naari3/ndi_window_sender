@@ -96,6 +96,14 @@ private struct SessionRow: View {
                 Task { await manager.rename(session, to: name) }
             }
 
+        Toggle("カーソルを表示", isOn: Binding(
+            get: { state.showsCursor },
+            set: { newValue in
+                state.showsCursor = newValue
+                Task { await session.applyCursorSetting() }
+            }
+        ))
+
         Button("対象を変更…") {
             manager.presentPicker(for: session)
         }

@@ -66,6 +66,17 @@ final class CaptureSession: NSObject, Identifiable {
         await startStream(with: filter)
     }
 
+    /// カーソル表示の切替を稼働中のストリームへ即時反映する。
+    func applyCursorSetting() async {
+        guard let stream, let filter = currentFilter else { return }
+        let config = makeConfiguration(size: surfaceSize(for: filter))
+        do {
+            try await stream.updateConfiguration(config)
+        } catch {
+            state.lastError = "カーソル設定の反映に失敗: \(error.localizedDescription)"
+        }
+    }
+
     private func label(for style: SCShareableContentStyle) -> String {
         switch style {
         case .window:       return "ウィンドウ"
@@ -100,7 +111,7 @@ final class CaptureSession: NSObject, Identifiable {
         config.height = Int(size.height)
         config.minimumFrameInterval = CMTime(value: 1, timescale: 60)   // 60fps
         config.queueDepth = 5
-        config.showsCursor = false
+        config.showsCursor = state.showsCursor   // キャプチャにマウスカーソルを合成するか
         config.scalesToFit = false   // crop するので fit 不要 (等倍でサーフェスに描く)
         return config
     }
